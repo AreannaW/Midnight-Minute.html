@@ -6,7 +6,7 @@ Open `index.html` in a browser to run it. There is nothing to install.
 
 ## Before the party
 
-1. Go to **Who's here?** and type everyone's names with commas between them. Put the host first.
+1. Press **Names** at the bottom of the screen and type everyone's names with commas between them. Put the host first.
 2. Names and winners are saved only in that browser, on that computer.
 3. Press **Countdown** any time to show the clock. It takes over by itself at 11:59 PM.
 
@@ -20,4 +20,4 @@ Open `index.html` in a browser to run it. There is nothing to install.
 
 ## Credits
 
-3D scenes use [three.js](https://threejs.org) (MIT). Fonts are Unbounded and Barlow Semi Condensed (SIL Open Font License).
+3D scenes use [three.js](https://threejs.org) (MIT). Fonts are Unbounded and Barlow Semi Condensed (SIL Open Font License). The announcer was made with the [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) voice model (Apache 2.0).
