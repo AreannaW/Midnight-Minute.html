@@ -68,8 +68,24 @@ nav{display:flex;gap:10px;align-items:center;padding:10px max(16px,2vw);backgrou
 .gl{position:absolute;inset:3px;background:linear-gradient(#fdfdfd,#e9eaed);clip-path:polygon(var(--k) 0,100% 0,100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,0 100%,0 var(--k))}
 .gl canvas,.prop canvas,.sky canvas{display:block;width:100%!important;height:100%!important}
 .shout{position:absolute;left:50%;top:5%;transform:translateX(-50%);font-size:clamp(28px,4.8vw,92px);white-space:nowrap;color:#121214;-webkit-text-stroke:.16em #fff;paint-order:stroke fill}
-.how button{color:var(--ink);background:#fff}.how button#nar{border-color:#8b8f99}.how button#nar[aria-pressed=true]{background:#121214;color:#f8dc8e;border-color:#121214}.how .steps button:hover{border-color:#b98420}
+.how button{color:var(--ink);background:#fff}.how .steps button:hover{border-color:#b98420}
 .prop{height:min(74vh,44vw)}
+.film{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:1.4vh;height:100%;min-height:0;padding:2.4vh 3vw;position:relative;overflow:hidden;color:var(--ink);background:radial-gradient(ellipse at 50% 42%,#fff 34%,#e3e4e8 80%,#c4c6cc)}
+.film>*{position:relative}.film .hud{position:absolute;inset:0;width:100%;height:100%}
+.film .frame{height:auto;width:min(100%,1700px);justify-self:center}
+.film .flat svg{position:absolute;inset:0;width:100%;height:100%;background:#1b1b1f}
+.film .cap{min-height:3.3em;display:grid;place-items:center;text-align:center;font-size:clamp(20px,2.35vw,46px);line-height:1.25;font-weight:700;text-wrap:balance;max-width:34em;justify-self:center}
+.film .cap span{animation:rise .45s both}@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.nm{position:absolute;left:0;right:0;bottom:7%;text-align:center;font-size:clamp(34px,6.6vw,132px);color:#121214;-webkit-text-stroke:.14em #fff;paint-order:stroke fill;animation:type .8s .35s both cubic-bezier(.2,.9,.3,1)}
+@keyframes type{from{opacity:0;letter-spacing:.35em}to{opacity:1;letter-spacing:-.02em}}
+.scan{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 0 46%,#e3b04b55 49%,#e3b04b 50%,#fff0 50.4%);animation:scan 1.15s both linear}@keyframes scan{from{transform:translateX(-60%)}to{transform:translateX(75%)}}
+.labs{position:absolute;left:0;right:0;bottom:7%;display:grid;text-align:center;font:800 clamp(17px,2.2vw,42px)/1.15 "Unbounded",sans-serif}
+.labs b{font-weight:800;padding:0 .4em;animation:rise .4s both}.labs b::before{content:"";display:block;width:2px;height:4vh;margin:0 auto .3em;background:#b98420}
+.flash{position:absolute;inset:0;background:#fff;pointer-events:none;animation:fl .4s both}@keyframes fl{to{opacity:0}}
+.recap h2.rd{font-size:clamp(34px,4.2vw,80px);margin-bottom:.1em}.recap h3{margin:0 0 .7em;font-size:clamp(20px,1.7vw,32px)}
+.recap .steps li{padding:.45em 0;border-top:1px solid #c9cdd5;font-size:clamp(18px,1.45vw,28px);line-height:1.25}
+@media(max-width:700px){.film .frame{height:auto;min-height:52vh}.film .cap{font-size:20px}}
+
 .how svg{width:100%;max-height:80vh;background:#1b1b1f;display:block}
 .how h2{font-size:clamp(24px,2.5vw,48px);margin-bottom:.5em}
 .steps{list-style:none;padding:0;margin:0 0 1em;display:grid;gap:6px}
@@ -313,7 +329,7 @@ const combo=(inp,i,onpick)=>{const box=document.createElement('div');box.classNa
  inp.onkeydown=e=>{const n=ul.children.length;if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();if(ul.hidden)open();sel=(sel+(e.key=='ArrowDown'?1:-1)+ul.children.length)%ul.children.length;[...ul.children].forEach((l,k)=>{l.setAttribute('aria-selected',k==sel);if(k==sel)l.scrollIntoView({block:'nearest'})})}else if(e.key=='Enter'&&!ul.hidden&&(sel>=0||(inp.value&&n==1))){e.preventDefault();take(ul.children[Math.max(0,sel)].textContent)}else if(e.key=='Escape')shut()}};
 const saveWin=()=>{try{localStorage.setItem('midnight-winners',JSON.stringify(win))}catch(e){}};
 const seq=[{t:'open',w:'Opening'},{t:'line',w:'Tonight’s games'},{t:'who',w:'Who’s here'}];
-games.forEach((g,i)=>{seq.push({t:'title',i,w:g.n});g.steps.forEach((_,s)=>seq.push({t:'how',i,s,w:g.n+': how to play'}));seq.push({t:'pick',i,w:g.n+': who’s playing'},{t:'play',i,w:g.n+': play'})});
+games.forEach((g,i)=>{seq.push({t:'film',i,w:g.n+': how to play'},{t:'pick',i,w:g.n+': who’s playing'},{t:'play',i,w:g.n+': play'})});
 seq.push({t:'board',w:'Prize winners'},{t:'mid',w:'Countdown to midnight'});
 const find=(t,i)=>seq.findIndex(x=>x.t==t&&(i==null||x.i==i));
 
@@ -341,20 +357,37 @@ const crownRow=i=>G(i).draw&&G(i).draw.br?'':`<form class="row" id="crownForm"><
 const ideas=['Cut a cake','Turn off the lights','Hug someone','Put on someone’s shoes','Pour a drink','Do a push-up','Take a selfie','Sit on the floor','Open the fridge','Wear a pillow as a hat','Dance with a chair','Give someone a high five','Knock on a door','Fold a blanket','Pretend to sleep on the couch','Balance a cup on your head'];
 let pool=[];
 const city=(()=>{let x=0,o='',k=11;const q=()=>(k=(k*16807)%2147483647)/2147483647;while(x<1600){const w=46+q()*70,h=50+q()*150;o+=`<rect x="${x}" y="${220-h}" width="${w+1}" height="${h}" fill="#0c0c0f" stroke="#3a3223" stroke-width="1"/>`;if(q()>.75)o+=`<path d="M${x+w/2} ${220-h}V${190-h}" stroke="#8b8f99" stroke-width="2"/>`;for(let a=x+9;a<x+w-10;a+=15)for(let b=232-h;b<212;b+=17)if(q()>.52)o+=`<rect x="${a}" y="${b}" width="6" height="8" fill="${q()>.3?'#e3b04b':'#dfe2e8'}" opacity="${.35+q()*.6}" ${q()>.86?`class="tw" style="animation-delay:-${q()*3}s"`:''}/>`;x+=w}return `<svg class="city" viewBox="0 0 1600 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${o}</svg>`})();
-let nar=false;
 /* the announcer: recorded clips, one per step */
-const voice=new Audio();let auto=0,shown=0;
-const announce=()=>{clearTimeout(auto);voice.pause();const s=seq[pos];if(!nar||!sound||s.t!='how')return;shown=performance.now();const k=s.i+'-'+s.s;voice.src=window.AUDIO?'data:audio/mpeg;base64,'+AUDIO[k]:`audio/${k}.mp3`;voice.play().catch(e=>{if(e.name!='AbortError'&&$('nar'))$('nar').textContent='The voice couldn’t play in this browser'})};
-/* with the announcer on, steps move on by themselves once she's done and the drawing has had time to play; the last step stays up */
-voice.onended=()=>{const s=seq[pos];if(!nar||s.t!='how'||s.s>=games[s.i].steps.length-1)return;auto=setTimeout(()=>go(pos+1),Math.max(1400,6500-(performance.now()-shown)))};
+/* game intros: one continuous narrated sequence per game (name, supplies, three demo shots, ready) */
+const SAY=[["The Oreo Challenge.", "You'll need one small Oreo per player.", "Tilt your head back, and place the Oreo on your forehead.", "Using only your face, slide the Oreo down to your mouth. No hands allowed.", "The first player to get it in their mouth wins the prize."], ["Simon Says: Cup!", "You'll need one cup on the floor, and two players.", "Stand face to face, with the cup between you.", "Listen to the caller, and touch your head, shoulders, knees, or toes.", "But when you hear the word “cup,” grab it! The first hand on the cup wins."], ["So Close!", "You'll need one guesser, and a very loud group of friends.", "The guesser leaves the room while the group picks a secret action, like cutting a cake.", "When they return, the group screams louder as they get closer, and softer as they drift away.", "Keep going until the guesser does the secret action. There's no prize. This one is just for fun."], ["The Cup Relay.", "Each team will need a line of cups, and one bag.", "Split into teams, and line up behind your bag.", "Run out, grab one cup, run back, and drop it in the bag. Then tag your teammate.", "The first team with every cup in the bag wins the prize."], ["Floppy Fish.", "You'll need one pot, four paper plates, and four fish.", "Place the pot in the middle, with four players around it, each with their own color fish.", "Flap your plate to make your fish flop toward the pot. No touching the fish with your hands.", "The first fish in the pot wins the round, and the winners meet in the final."]];
+const LEN={"0-n": 1.42, "0-i": 2.13, "0-0": 2.97, "0-1": 4.65, "0-2": 2.84, "1-n": 1.38, "1-i": 2.62, "1-0": 2.55, "1-1": 3.64, "1-2": 3.92, "2-n": 1.11, "2-i": 3.07, "2-0": 4.42, "2-1": 5.12, "2-2": 5.61, "3-n": 1.18, "3-i": 2.49, "3-0": 2.72, "3-1": 4.66, "3-2": 3.01, "4-n": 1.12, "4-i": 2.88, "4-0": 4.52, "4-1": 4.83, "4-2": 3.95, "ready": 1.08};
+const ITEMS=[['One small Oreo each'],['One cup','Two players'],['One guesser','Loud friends'],['A line of cups','One bag'],['One pot','Four plates','Four fish']];
+const voice=new Audio();voice.preload='auto';let film=null;
+const clip=k=>window.AUDIO?'data:audio/mpeg;base64,'+AUDIO[k]:`audio/${k}.mp3`;
+const speak=k=>{voice.pause();if(!sound)return;voice.src=clip(k);voice.play().catch(()=>{})};
+const swish=()=>{if(!sound||!ac)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(260,t);o.frequency.exponentialRampToValueAtTime(1150,t+.4);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.05,t+.2);g.gain.linearRampToValueAtTime(.0001,t+.42);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.45)};
+const stopFilm=()=>{if(film){clearTimeout(film.timer);film=null}voice.pause()};
+const SEG=['n','i','0','1','2'],HOLD=[2.6,3.6,5.4,6.2,6.2];
+const shot=k=>{const f=film,i=f.i;clearTimeout(f.timer);f.k=k;if(k>=SEG.length)return recap();
+ const id=i+'-'+SEG[k],len=Math.max(HOLD[k],LEN[id]+(k?1.25:1.5)),over=$('over');$('shout').textContent='';
+ const at=k==1?ITEMS[i].map((_,n)=>.55+LEN[id]*(.22+.62*n/ITEMS[i].length)):[];window.itemAt=at;
+ over.innerHTML=k==0?`<div class="big nm">${games[i].n}</div><div class="scan"></div>`:k==1?`<div class="labs" style="grid-template-columns:repeat(${at.length},1fr)">${ITEMS[i].map((t,n)=>`<b style="animation-delay:${at[n]+.15}s">${t}</b>`).join('')}</div><div class="flash"></div>`:'<div class="flash"></div>';
+ $('cap').innerHTML=k?`<span>${SAY[i][k]}</span>`:'';
+ const el=$('fgl');let ok=false;try{ok=window.Show3D&&Show3D.mount(el,k==0?'title-'+i:k==1?'items-'+i:`how-${i}-${k-2}`,$('shout'),{film:1,wire:k==0?1.15:k==1?0:.45})}catch(e){console.error(e)}
+ if(!ok)$('flat').innerHTML=k<2?art(games[i]):`<svg viewBox="0 0 800 450">${games[i].draw[k-2]}</svg>`;
+ k==0?hit():swish();f.timer=setTimeout(()=>{speak(id);f.timer=setTimeout(()=>shot(k+1),(len-.45)*1000)},k==0?800:450)};
+const recap=()=>{const i=film.i,g=games[i];stopFilm();stage.innerHTML=`<section class="scene how recap">${hud}<div class="frame"><div class="gl" role="img" aria-label="${g.steps[2].replace(/"/g,'')}"><div class="big shout" id="shout" aria-hidden="true"></div></div></div><div><h2 class="rd">Ready?</h2><h3>${g.n}</h3><ol class="steps">${g.steps.map(t=>`<li>${t}</li>`).join('')}</ol><div class="facts"><p><b>You need:</b> ${g.need}</p><p><b>Not allowed:</b> ${g.out}</p></div><p style="margin-top:1em"><button id="again2">Watch again</button></p></div></section>`;
+ three('.gl',`how-${i}-2`,`<svg viewBox="0 0 800 450" style="height:100%">${g.draw[2]}</svg>`);speak('ready');$('again2').onclick=()=>go(pos)};
+/* Next during an intro skips to the rules; after that it moves on */
+const forward=()=>{if(film){clearTimeout(film.timer);recap()}else go(pos+1)};
 const hud=`<svg class="hud" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#9a9da6" stroke-width="2">${[0,130,250,370,520,640,770,900].map((y,i)=>`<path d="M0 ${y}L560 ${400+(y-450)*.12}M1600 ${y}L640 ${400+(y-450)*.12}" opacity=".5"/><path class="run" d="M1600 ${y}L640 ${400+(y-450)*.12}" stroke="#c8922e" stroke-width="5" style="animation-delay:-${i*.7}s"/><path class="run" d="M0 ${y}L560 ${400+(y-450)*.12}" stroke="#c8922e" stroke-width="5" style="animation-delay:-${i*.9}s"/>`).join('')}<path d="M20 170L70 90H150M20 170V720L70 800H150M1580 170L1530 90H1450M1580 170V720L1530 800H1450M60 230L100 160H170M1540 230L1500 160H1430M1540 230V660L1500 740H1430" opacity=".8"/></g></svg>`;
 const V={
  open:()=>clock0,
- line:()=>`<section class="scene line"><h2>Tonight's games</h2><ol>${games.map((g,i)=>`<li style="animation-delay:${i*.13}s"><button data-go="${find('title',i)}">${art(g)}<b>${g.n}</b><span>${g.prize?'Prize game':'Just for fun'}</span></button></li>`).join('')}</ol></section>`,
+ line:()=>`<section class="scene line"><h2>Tonight's games</h2><ol>${games.map((g,i)=>`<li style="animation-delay:${i*.13}s"><button data-go="${find('film',i)}">${art(g)}<b>${g.n}</b><span>${g.prize?'Prize game':'Just for fun'}</span></button></li>`).join('')}</ol></section>`,
  who:()=>`<section class="scene who"><h2>Who's here?</h2><p class="hint">${START.length?'':'Type everyone’s names with commas between them. Put the host first. '}Tap a name when someone arrives or leaves. Gold means they're here.</p><div class="chips" id="ch"></div>${nameForm()}</section>`,
  pick:({i})=>`<section class="scene pick"><h2>Who's playing ${games[i].n.replace(/!$/,'')}?</h2>${guests.length?'':`<p class="hint">Add everyone\'s names first. Put the host first.</p>${nameForm()}`}<div class="chips" id="ch"></div><div class="row"><select id="mode" aria-label="How to split players">${Object.entries(modes).filter(([k])=>k!='pot'||i==4).map(([k,v])=>`<option value="${k}" ${G(i).mode==k?'selected':''}>${v}</option>`).join('')}</select><span class="step" id="step"><button id="less" aria-label="Fewer players">−</button><b id="cnt"></b><button id="more" aria-label="More players">+</button><span>players</span></span><button class="go" id="mixup">Shuffle!</button></div><div class="teams" id="teams" aria-live="polite"></div></section>`,
- title:({i})=>`<section class="scene title"><div class="rays"></div><div><h2>${games[i].n}</h2><p>${games[i].tag}</p></div><div class="prop"></div></section>`,
- how:({i,s})=>{const g=games[i];return `<section class="scene how">${hud}<div class="frame"><div class="gl" role="img" aria-label="${g.steps[s].replace(/"/g,'')}"><div class="big shout" id="shout" aria-hidden="true"></div></div></div><div><h2>${g.n}</h2><ol class="steps">${g.steps.map((t,k)=>`<li><button data-go="${find('how',i)+k}" ${k==s?'aria-current="step"':''}>${t}</button></li>`).join('')}</ol><div class="facts"><p><b>You need:</b> ${g.need}</p><p><b>Not allowed:</b> ${g.out}</p></div>${true?`<p style="margin-top:1em"><button id="nar" aria-pressed="${nar}">${nar?'Announcer on':'Turn on the announcer'}</button></p>`:''}</div></section>`},
+ film:()=>`<section class="scene film">${hud}<div class="frame"><div class="gl" id="fgl"><div class="flat" id="flat"></div><div class="big shout" id="shout" aria-hidden="true"></div><div id="over"></div></div></div><div class="cap" id="cap" aria-live="polite"></div></section>`,
+
  play:({i})=>{const g=games[i];
   if(i==1)return `<section class="scene play"><h2>${g.n}</h2>${nowRow(i)}<div class="big word" id="word" aria-live="assertive">Ready?</div><div class="row"><button class="go" id="call">Call it for me</button></div><p class="hint">Calling it yourself? Shout away. Or press the button and the screen calls the moves.</p>${crownRow(i)}</section>`;
   if(i==2)return `<section class="scene play"><h2>${g.n}</h2>${nowRow(i)}<div class="big word idea" id="idea">Guesser, leave the room!</div><div class="row"><button class="go" id="pick">Pick a secret action</button><button id="hide">Hide it, bring them in</button></div><div id="meter" hidden><div class="big aah" id="aah">ahh</div><input type="range" id="close" min="0" max="100" value="10" aria-label="How close are they?"><p class="hint">Slide right as they get closer, and everyone matches the volume.</p></div></section>`;
@@ -374,13 +407,11 @@ const three=(sel,key,flat)=>{const el=stage.querySelector(sel);if(!el)return;let
 let cameFrom=1;
 const go=n=>{
  n=Math.max(0,Math.min(seq.length-1,n));if(seq[n].t=='mid'&&seq[pos].t!='mid')cameFrom=pos;pos=n;const s=seq[n];$('cd').textContent=s.t=='mid'?'Back to the show':'Countdown';
- window.Show3D&&Show3D.stop();if(timer){timer.stop();timer=null}clearTimeout(caller);
+ window.Show3D&&Show3D.stop();stopFilm();if(timer){timer.stop();timer=null}clearTimeout(caller);
  stage.innerHTML=V[s.t](s);stage.scrollTop=0;$('where').textContent=s.w;$('back').disabled=n==0;$('next').disabled=n==seq.length-1;
  stage.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
  if(s.t=='open')drawClock();
- if(s.t=='title'){hit();three('.prop','title-'+s.i,art(games[s.i]))}
- announce();
- if(s.t=='how'){tone(620,.08,'triangle',.2);three('.gl',`how-${s.i}-${s.s}`,`<svg viewBox="0 0 800 450" style="height:100%">${games[s.i].draw[s.s]}</svg>`);if($('nar'))$('nar').onclick=()=>{nar=!nar;if(nar&&!sound)$('snd').click();$('nar').textContent=nar?'Announcer on':'Turn on the announcer';$('nar').setAttribute('aria-pressed',nar);announce()}}
+ if(s.t=='film'){film={i:s.i,k:0};SEG.forEach(k=>{if(!window.AUDIO)fetch(clip(s.i+'-'+k)).catch(()=>{})});shot(0)}
  if(s.t=='board')stage.querySelectorAll('[data-w]').forEach(e=>{const k=e.dataset.w;e.value=win[k]||'';combo(e,+k,v=>{win[k]=v;saveWin()})});
  if(s.t=='mid'){midState='';midnight();three('.sky','ball');}
  if(s.t=='who'){const chips=()=>{$('ch').replaceChildren(...guests.map(g=>{const b=document.createElement('button');b.textContent=g.n;b.setAttribute('aria-pressed',g.here);b.onclick=()=>{g.here=!g.here;saveGuests();for(const k in set)set[k].draw=null;tone(g.here?780:390,.08);chips()};return b}))};chips();
@@ -433,8 +464,8 @@ const midnight=()=>{
 setInterval(midnight,100);
 
 /* ---------- controls ---------- */
-$('next').onclick=()=>go(pos+1);$('back').onclick=()=>go(pos-1);$('menu').onclick=()=>go(1);$('ppl').onclick=()=>go(find('who'));$('cd').onclick=()=>{if(seq[pos].t=='mid')go(cameFrom);else go(find('mid'))};$('crownOk').onclick=closeCrown;$('brok').onclick=closeBr;
-$('snd').onclick=e=>{sound=!sound;announce();e.target.textContent=sound?'Sound on':'Sound off';e.target.setAttribute('aria-pressed',sound)};
+$('next').onclick=forward;$('back').onclick=()=>go(pos-1);$('menu').onclick=()=>go(1);$('ppl').onclick=()=>go(find('who'));$('cd').onclick=()=>{if(seq[pos].t=='mid')go(cameFrom);else go(find('mid'))};$('crownOk').onclick=closeCrown;$('brok').onclick=closeBr;
+$('snd').onclick=e=>{sound=!sound;if(!sound)voice.pause();e.target.textContent=sound?'Sound on':'Sound off';e.target.setAttribute('aria-pressed',sound)};
 const full=()=>{const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen?.())?.catch(()=>{$('full').textContent='Press F11'})};
 $('full').onclick=full;
 addEventListener('click',e=>{if(e.detail)e.target.closest('button')?.blur()});
@@ -442,10 +473,10 @@ addEventListener('keydown',e=>{
  if(/INPUT|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
  if(!$('crown').hidden){if(['Escape','ArrowRight','PageDown'].includes(e.key)){e.preventDefault();closeCrown()}return}
  if(!$('brov').hidden){if(['Escape','ArrowRight','PageDown'].includes(e.key)){e.preventDefault();closeBr()}return}
- if(e.key=='ArrowRight'||e.key=='PageDown'){e.preventDefault();go(pos+1)}
+ if(e.key=='ArrowRight'||e.key=='PageDown'){e.preventDefault();forward()}
  else if(e.key=='ArrowLeft'||e.key=='PageUp'){e.preventDefault();go(pos-1)}
  else if(e.key=='f')full();
- else if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();if(timer)timer.toggle();else if($('call'))$('call').click();else if($('mixup'))$('mixup').click();else go(pos+1)}});
+ else if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();if(timer)timer.toggle();else if($('call'))$('call').click();else if($('mixup'))$('mixup').click();else forward()}});
 const start=d=>{if(d.win){win=d.win}if(d.guests){guests=d.guests;addNew()}if(d.set){set=d.set;if(set[4]&&!set[4].v4)Object.assign(set[4],{v4:1,mode:'pot',draw:null});for(const k in set)if(set[k].draw&&!set[k].draw.v3)set[k].draw=null}go(d.pos|0)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({pos,win,guests,set}));
 hot?.ready?hot.ready(d=>start(d||{})):start(hot?.data??{});

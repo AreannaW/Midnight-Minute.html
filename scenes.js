@@ -157,6 +157,14 @@ const SC={
  'how-4-1':S=>{const o=SC.fishy(S);return{w:1.85,cam:[-.3,2.9,4.6],look:[0,.5,0],upd(t){o.forEach((l,i)=>{const T=5.2+i*.7,u=(t%T)/T,r=mix(1.15,.6,u);l.fish(r,.13+Math.abs(Math.sin(u*Math.PI*8))*.2,Math.cos(u*Math.PI*16)*.4);l.flap(t,r)})}}},
  'how-4-2':S=>{const o=SC.fishy(S),f=confetti(S,0,4.4);return{w:1.85,cam:[.3,2.9,4.6],look:[0,.6,0],upd(t){const k=t%4,u=ease(k);o.forEach((l,i)=>{if(i){const r=.72+i*.09;l.fish(r,.13+Math.abs(Math.sin(t*4+i))*.12,Math.sin(t*8+i)*.3);l.flap(t,r);return}
    l.fish(mix(.62,0,u),.13+Math.sin(u*3.14)*.95+u*.25,u*1.4);const c=ease((k-.9)/.4),q=lerp(PO.squat,PO.cheer,c);l.stand(1.42,q,c*.9);l.w.g.position.y=k>1.3?Math.abs(Math.sin(t*5))*.1:0;l.w.grip(l.pl.parent);l.pl.rotation.set(mix(.6,1.3,c),0,mix(-.9,0,c))});f(t)}}},
+ /* supplies: items spin in one at a time; window.itemAt holds the moments, view the visible width and height */
+ spread:(S,list,fit)=>{const g=list.map((o,k)=>{const b=group(o);S.add(b);return b});return{bare:1,floaty:1,cam:[0,.55,7],look:[0,0,0],upd(t,say,view){const n=g.length,cell=view.w/n,at=window.itemAt||[];g.forEach((b,k)=>{const e=ease((t-(at[k]??0))/.55),s=Math.min(cell*.28,view.h*.27)*(fit[k]||1);b.position.set((k-(n-1)/2)*cell,view.h*.09+(1-e)*view.h*.7+Math.sin(t*1.6+k)*.05,0);b.rotation.y=(1-e)*5+t*.7*(b.userData.sway?0:1)+(b.userData.sway?Math.sin(t*1.1+k)*.4:0);b.scale.setScalar(Math.max(.001,s*e))})}}},
+ 'items-0':S=>{const c=cookie3();c.rotation.x=1.2;return SC.spread(S,[c],[1])},
+ 'items-1':S=>{const c=cup3();c.scale.setScalar(.8);c.position.y=-.8;const p=SC.heads([['locs','hBlack',-.95,0,.5],['cloud','hBrown',.95,0,.5]]);const o=SC.spread(S,[c,p],[1,1]);p.parent.userData.sway=1;return o},
+ heads:l=>group(...l.map(([st,h,x,y,s,z=0])=>{const q=headOf(st,M[h],false);q.scale.setScalar(s);q.position.set(x,y,z);return q})),
+ 'items-2':S=>{const a=SC.heads([['waves','hBrown',0,-.15,.62]]),b=SC.heads([['knots','hBlack',-.95,-.1,.46],['cloud','hBlack',0,.1,.46,-.3],['locs','hBlack',.95,-.1,.46]]),o=SC.spread(S,[a,b],[1,1]);a.parent.userData.sway=b.parent.userData.sway=1;return o},
+ 'items-3':S=>{const a=group(...[0,1,2,3,4].map(k=>{const c=cup3(k%2?'silver':'gold');c.scale.setScalar(.21);c.position.set((k-2)*.5,-.25,0);return c})),b=bag3();b.scale.setScalar(2.6);b.position.y=-.8;const o=SC.spread(S,[a,b],[1,1]);a.parent.userData.sway=b.parent.userData.sway=1;return o},
+ 'items-4':S=>{const p=pot3();p.scale.setScalar(2.5);p.position.y=-.5;const q=group(...[0,1,2,3].map(k=>{const c=plate3();c.scale.setScalar(3.1);c.rotation.x=1.15;c.position.set(k%2?.5:-.5,k<2?.5:-.5,0);return c})),f=group(...['fOrange','fBlue','fPurple','fWhite'].map((m,k)=>{const c=fish3(M[m]);c.scale.setScalar(.92);c.position.set(k%2?.52:-.52,k<2?.4:-.4,0);return c}));const o=SC.spread(S,[p,q,f],[1,1,1.05]);q.parent.userData.sway=f.parent.userData.sway=1;return o},
  /* title props */
  'title-0':S=>{const c=cookie3();S.add(c);return{bare:1,cam:[0,.2,4.4],look:[0,0,0],upd(t){c.rotation.set(1.15+Math.sin(t)*.2,0,t*.8)}}},
  'title-1':S=>{const c=cup3();c.scale.setScalar(.95);c.position.y=-.95;const g=group(c);S.add(g);return{bare:1,cam:[0,.9,4.6],look:[0,0,0],upd(t){g.rotation.set(Math.sin(t*1.1)*.15,t*.5,Math.sin(t*1.6)*.22)}}},
@@ -170,18 +178,18 @@ const SC={
   let y=1.15;return{bare:1,night:1,cam:[0,0,10.2],look:[0,0,0],upd(t){const left=window.midnightLeft??99999,want=left>=60?1.15:mix(-.8,1.15,Math.max(0,left)/60);y+=(want-y)*.08;g.position.y=y;g.rotation.y=t*.45;star.forEach(([s,a,b,p])=>{const k=Math.max(0,Math.sin(t*1.8+p));s.position.set(Math.cos(a)*.95,y+b*.85,1.05);s.scale.setScalar(k*k*1.3+.001)})}}}
 };
 const free=()=>{cancelAnimationFrame(raf);if(cur){cur.S.traverse(o=>o.geometry&&o.geometry.dispose());cur.ro.disconnect();cur=null}};
-window.Show3D={stop:free,mount(el,key,label){
+window.Show3D={stop:free,mount(el,key,label,opt={}){
  free();if(!SC[key]||!init())return false;
  const S=new THREE.Scene(),o=SC[key](S),C=new THREE.PerspectiveCamera(34,1,.1,60),sun=new THREE.DirectionalLight(0xffffff,o.bare?1.3:1.15);
  sun.position.set(-2.5,6,4.5);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4,far:18});sun.shadow.bias=-.0012;sun.shadow.normalBias=.02;S.add(sun,new THREE.AmbientLight(0xffffff,.25));
  if(!o.bare&&!key.startsWith('how-0')){const f=mesh(new THREE.PlaneGeometry(40,40),M.floor);f.rotation.x=-Math.PI/2;f.castShadow=false;S.add(f);const gr=new THREE.GridHelper(40,56,0xb08a35,0xbfc2c9);gr.position.y=.003;S.add(gr);S.fog=new THREE.Fog(0xf6f6f7,6.5,13)}
  el.prepend(R.domElement);
- const size=()=>{const w=el.clientWidth||2,h=el.clientHeight||2;R.setSize(w,h,false);C.aspect=w/h;C.fov=2*Math.atan(Math.tan((o.night?26:34)*Math.PI/360)*(o.bare?Math.max(1,.95/C.aspect):Math.max(1,(o.w||1.42)/C.aspect)))*180/Math.PI;C.updateProjectionMatrix()};
+ const size=()=>{const w=el.clientWidth||2,h=el.clientHeight||2;R.setSize(w,h,false);C.aspect=w/h;C.fov=2*Math.atan(Math.tan((o.night?26:34)*Math.PI/360)*(o.bare?Math.max(1,.95/C.aspect):Math.max(1,(o.w||1.42)/C.aspect)))*180/Math.PI;if(opt.film&&o.bare&&!o.floaty){C.fov*=1.42;C.setViewOffset(w,h,0,h*.13,w,h)}C.updateProjectionMatrix()};
  const ro=new ResizeObserver(size);ro.observe(el);size();cur={S,ro};let last='';
  const say=(t,k=1)=>{if(!label)return;if(t!==last){label.textContent=last=t}label.style.transform=`translateX(-50%) scale(${k})`};
- let n=0,mark=performance.now();const t0=mark,look=V3(...o.look);
- const frame=()=>{const t=calm?1.7:(performance.now()-t0)/1000;
+ let n=0,mark=performance.now(),wired=null;const t0=mark,look=V3(...o.look);
+ const frame=()=>{const t=calm?(o.floaty?9:1.7):(performance.now()-t0)/1000;
   const sw=o.bare||calm?0:(1-ease(t/1.5))*1.1+Math.sin(t*.35)*.16,p=V3(...o.cam).sub(look).applyAxisAngle(UP(),sw);C.position.copy(look).add(p);C.lookAt(look);
-  o.upd(t,say);R.render(S,C);const now=performance.now();if(++n%40==0){if((now-mark)/40>42&&R.getPixelRatio()>.7){R.setPixelRatio(Math.max(.7,R.getPixelRatio()*.75));size()}mark=now}if(!calm||o.night)raf=requestAnimationFrame(frame)};
+  const vh=2*Math.tan(C.fov*Math.PI/360)*C.position.distanceTo(look);const wire=!calm&&t<(opt.wire||0);if(wire!==wired){wired=wire;S.traverse(m=>{if(m.material&&'wireframe'in m.material)m.material.wireframe=wire})}o.upd(t,say,{w:vh*C.aspect,h:vh});R.render(S,C);const now=performance.now();if(++n%40==0){if((now-mark)/40>42&&R.getPixelRatio()>.7){R.setPixelRatio(Math.max(.7,R.getPixelRatio()*.75));size()}mark=now}if(!calm||o.night)raf=requestAnimationFrame(frame)};
  frame();return true}};
 }
